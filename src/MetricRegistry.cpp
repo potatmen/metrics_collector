@@ -8,13 +8,10 @@
 #include "MetricTypeEnum.h"
 
 
-constexpr std::string METRIC_FILE = "out.txt";
-
-
-MetricRegistry::MetricRegistry() {
-    producerFile.open(METRIC_FILE);
+MetricRegistry::MetricRegistry(const std::string &file) {
+    producerFile.open(file);
     if (!producerFile.is_open()) {
-        throw std::runtime_error("Could not open file " + METRIC_FILE);
+        throw std::runtime_error("Could not open file " + file);
     }
     metricsCollectorThread = std::thread(&MetricRegistry::store, this);
 }
@@ -38,7 +35,7 @@ void MetricRegistry::store() {
     while (running.load()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
         MetricBuffer &sendBuffer = swapBuffers();
-        for (auto & metric : sendBuffer.metrics) {
+        for (auto &metric: sendBuffer.metrics) {
             //producerFile << "Metric type " << i << "\n";
             for (const auto &[name, value]: metric) {
                 producerFile << name << " " << value << "\n";
@@ -56,5 +53,6 @@ MetricRegistry &MetricRegistry::getInstance() {
 
 void MetricRegistry::publish(MetricType metricType, const std::string_view metricName, const uint64_t value) {
     const std::lock_guard lock(producerMutex);
-    buffers[selectedBuffer].metrics[static_cast<size_t>(metricType)].try_emplace(std::string(metricName), 0).first->second += value;
+    buffers[selectedBuffer].metrics[static_cast<size_t>(metricType)].try_emplace(std::string(metricName), 0).first->
+            second += value;
 }

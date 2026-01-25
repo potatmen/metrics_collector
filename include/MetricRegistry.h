@@ -39,7 +39,7 @@ private:
     std::thread metricsCollectorThread;
     std::atomic<bool> running{true};
 
-    MetricRegistry();
+    explicit MetricRegistry(const std::string &file = "out.txt");
 
     MetricBuffer &swapBuffers();
 

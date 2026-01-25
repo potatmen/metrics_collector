@@ -15,8 +15,7 @@ struct MetricsTestParams {
     int iterNum;
 };
 
-class MetricsParamTest : public ::testing::TestWithParam<MetricsTestParams> {
-
+class MetricsParamTest : public testing::TestWithParam<MetricsTestParams> {
 protected:
     void SetUp() override {
         std::remove("out.txt");
@@ -31,7 +30,7 @@ protected:
 INSTANTIATE_TEST_SUITE_P(
     MetricsStress,
     MetricsParamTest,
-    ::testing::Values(
+    testing::Values(
         MetricsTestParams{1, 412},
         MetricsTestParams{2, 10},
         MetricsTestParams{2, 3141},
